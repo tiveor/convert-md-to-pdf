@@ -48,7 +48,7 @@ export async function exportPdf(uri?: vscode.Uri): Promise<void> {
   if (hasMarpFrontMatter(markdown)) {
     const pick = await vscode.window.showQuickPick(
       [
-        { label: "Export as Presentation PDF", description: "Uses Marp CLI — respects slide layout and themes", value: "marp" },
+        { label: "Export as Presentation PDF", description: "Uses Marp — respects slide layout and themes", value: "marp" },
         { label: "Export as regular PDF", description: "Uses Chrome — renders as a document", value: "pdf" },
       ],
       { placeHolder: "Marp front matter detected — choose export format" }

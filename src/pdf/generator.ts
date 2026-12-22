@@ -127,6 +127,8 @@ export async function generatePdf(
         contentArea.width,
         WIDE_FLIP_SCALE
       );
+      // Mermaid appends a tooltip container to <body>; printed after the content it can add a blank page
+      await page.evaluate(() => document.querySelectorAll(".mermaidTooltip").forEach((el) => el.remove()));
     }
 
     if (hasExcalidraw) {
