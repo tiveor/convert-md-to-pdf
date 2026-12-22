@@ -9,18 +9,39 @@
 </p>
 
 <p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=alvarotech.convert-md-to-pdf"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftiveor%2Fconvert-md-to-pdf%2Fstats%2Finstalls.json&style=flat-square&cacheSeconds=3600" alt="VS Code Marketplace installs"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alvarotech.convert-md-to-pdf"><img src="https://img.shields.io/github/v/release/tiveor/convert-md-to-pdf?style=flat-square&label=Release&color=007ACC" alt="Latest Release"></a>
+  <a href="https://github.com/tiveor/convert-md-to-pdf/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tiveor/convert-md-to-pdf/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="https://github.com/tiveor/convert-md-to-pdf/commits/main"><img src="https://img.shields.io/github/last-commit/tiveor/convert-md-to-pdf?style=flat-square&color=4CAF50" alt="Last Commit"></a>
-  <a href="https://github.com/tiveor/convert-md-to-pdf/issues"><img src="https://img.shields.io/github/issues/tiveor/convert-md-to-pdf?style=flat-square&color=orange" alt="Open Issues"></a>
-  <a href="https://github.com/tiveor/convert-md-to-pdf/graphs/contributors"><img src="https://img.shields.io/github/contributors/tiveor/convert-md-to-pdf?style=flat-square&color=purple" alt="Contributors"></a>
   <a href="https://github.com/tiveor/convert-md-to-pdf/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tiveor/convert-md-to-pdf?style=flat-square&color=blue" alt="License"></a>
   <a href="https://github.com/tiveor/convert-md-to-pdf"><img src="https://img.shields.io/github/stars/tiveor/convert-md-to-pdf?style=flat-square&color=yellow" alt="GitHub Stars"></a>
   <a href="https://github.com/tiveor/convert-md-to-pdf/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="PRs Welcome"></a>
 </p>
 
+<p align="center">
+  <a href="https://alvarotech.dev/convert-md-to-pdf/"><strong>Website</strong></a> ·
+  <a href="https://marketplace.visualstudio.com/items?itemName=alvarotech.convert-md-to-pdf"><strong>Install</strong></a> ·
+  <a href="https://youtu.be/sArkNq2GjcQ">Video (English)</a> ·
+  <a href="https://youtu.be/r5Np7aQVPEA">Video (español)</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
 ---
 
-A VS Code extension that turns Markdown into polished, print-ready PDFs using Chrome/Chromium. Supports Mermaid diagrams, Excalidraw sketches, Marp slide decks, syntax-highlighted code blocks, and custom CSS themes — all rendered locally.
+A VS Code extension that turns Markdown into polished, print-ready PDFs using Chrome/Chromium. Supports Mermaid diagrams, KaTeX math, Excalidraw sketches, Marp slide decks, syntax-highlighted code blocks, and custom CSS themes — all rendered locally, so your documents never leave your machine.
+
+<p align="center">
+  <img src="media/showcase.jpg" alt="Three pages of a PDF exported by the extension: a table of contents and a table, a Mermaid flowchart, and a sequence diagram with code and math" width="900">
+</p>
+
+## Watch it in three minutes
+
+<table>
+  <tr>
+    <td align="center"><a href="https://youtu.be/sArkNq2GjcQ"><img src="https://alvarotech.dev/convert-md-to-pdf/img/video-en.webp" alt="Video in English: Markdown to PDF in VS Code" width="400"></a><br><a href="https://youtu.be/sArkNq2GjcQ">English</a></td>
+    <td align="center"><a href="https://youtu.be/r5Np7aQVPEA"><img src="https://alvarotech.dev/convert-md-to-pdf/img/video-es.webp" alt="Video en español: Markdown a PDF en VS Code" width="400"></a><br><a href="https://youtu.be/r5Np7aQVPEA">Español</a></td>
+  </tr>
+</table>
 
 ## Features
 
@@ -32,6 +53,7 @@ A VS Code extension that turns Markdown into polished, print-ready PDFs using Ch
 - **Table of Contents** — Put `[[toc]]` anywhere to insert a linked table of contents (levels 1–3)
 - **Internal Links & PDF Bookmarks** — Headings get GitHub-style ids so `[link](#my-heading)` works in the PDF, and the PDF sidebar gets a bookmark per heading
 - **Page Breaks** — Force a new page with `<!-- pagebreak -->`
+- **Task Lists** — GitHub-style `- [x] done` and `- [ ] todo` items print as checkboxes
 - **Excalidraw Sketches** — Hand-drawn style SVGs from ` ```excalidraw ` JSON blocks
 - **Marp Presentations** — Auto-detects `marp: true` front matter and prompts to export as a slide deck PDF (1280x720 per slide) or a regular document PDF
 - **Diagram Themes** — 5 built-in color themes for Mermaid diagrams; inline `style` directives are stripped so the theme applies uniformly (set `keepDiagramStyles` to keep them)
@@ -108,6 +130,12 @@ All settings are under the `convertMdToPdf.*` namespace.
 - [Google Chrome](https://www.google.com/chrome/) or any Chromium-based browser (Edge, Brave, etc.)
 - Auto-detected on macOS, Windows, and Linux — or set the path manually via `convertMdToPdf.chromePath`
 
+Using Cursor, Windsurf or VSCodium? Download the `.vsix` from [GitHub Releases](https://github.com/tiveor/convert-md-to-pdf/releases) and run **Extensions: Install from VSIX…**.
+
+## Privacy
+
+The extension makes no network calls of its own and collects no telemetry. Mermaid, Excalidraw and KaTeX are bundled, so export and preview work offline; only images your Markdown links from the web are fetched by Chrome while rendering.
+
 ## Contributing
 
 Contributions, issues, and feature requests are welcome!
@@ -120,7 +148,10 @@ pnpm dev          # watch mode with hot reload
 # Press F5 in VS Code to launch the Extension Development Host
 pnpm build        # production build
 pnpm package      # create .vsix package
+pnpm test         # unit tests (vitest)
 ```
+
+The install badge above is published by the [Install stats](.github/workflows/stats.yml) workflow: once a day it reads the Marketplace's public API and writes `installs.json` (a [shields.io endpoint](https://shields.io/badges/endpoint-badge)) and `stats.json` to the `stats` branch.
 
 ## License
 
