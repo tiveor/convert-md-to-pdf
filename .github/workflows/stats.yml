@@ -1,0 +1,74 @@
+name: Install stats
+
+# Shields.io retired its VS Code Marketplace badges, so the install count is read from the
+# Marketplace's public API once a day and published as JSON on the `stats` branch:
+#   installs.json  shields.io endpoint badge used by the README
+#   stats.json     raw numbers, read by the landing page (alvarotech.dev/convert-md-to-pdf)
+# Keeping them on their own branch leaves the history of main untouched.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: install-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch install counts
+        run: |
+          set -euo pipefail
+          EXT="alvarotech.convert-md-to-pdf"
+
+          curl -fsS --retry 3 -X POST \
+            "https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json;api-version=7.2-preview.1" \
+            -d "{\"filters\":[{\"criteria\":[{\"filterType\":7,\"value\":\"$EXT\"}]}],\"flags\":914}" \
+            > marketplace.json
+
+          MARKETPLACE=$(jq '[.results[0].extensions[0].statistics[] | select(.statisticName == "install") | .value] | first // 0 | floor' marketplace.json)
+          RATING=$(jq '[.results[0].extensions[0].statistics[] | select(.statisticName == "averagerating") | .value] | first // 0' marketplace.json)
+          RATINGS=$(jq '[.results[0].extensions[0].statistics[] | select(.statisticName == "ratingcount") | .value] | first // 0 | floor' marketplace.json)
+          VERSION=$(jq -r '.results[0].extensions[0].versions[0].version' marketplace.json)
+
+          # Open VSX answers 404 while the extension is not published there
+          OPENVSX=$(curl -fsS "https://open-vsx.org/api/alvarotech/convert-md-to-pdf" | jq '.downloadCount // 0' || echo 0)
+
+          if [ "$MARKETPLACE" -le 0 ]; then
+            echo "::error::Marketplace returned no install count"
+            exit 1
+          fi
+
+          TOTAL=$((MARKETPLACE + OPENVSX))
+          mkdir -p out
+          jq -n --arg msg "$(python3 -c "print(f'{$TOTAL:,}')")" \
+            '{schemaVersion: 1, label: "installs", message: $msg, color: "007ACC", namedLogo: "visualstudiocode", logoColor: "white"}' \
+            > out/installs.json
+          jq -n \
+            --argjson total "$TOTAL" --argjson marketplace "$MARKETPLACE" --argjson openvsx "$OPENVSX" \
+            --argjson rating "$RATING" --argjson ratings "$RATINGS" --arg version "$VERSION" \
+            --arg updated "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{installs: $total, marketplace: $marketplace, openvsx: $openvsx, rating: $rating, ratingCount: $ratings, version: $version, updated: $updated}' \
+            > out/stats.json
+          cat out/installs.json out/stats.json
+
+      - name: Publish to the stats branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd out
+          git init -q -b stats
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add installs.json stats.json
+          git commit -qm "chore(stats): install count $(jq .installs stats.json)"
+          # A single-commit branch: only the latest numbers matter
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" stats
