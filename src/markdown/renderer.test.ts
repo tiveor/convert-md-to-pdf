@@ -48,4 +48,17 @@ describe("renderMarkdown", () => {
     const html = renderMarkdown("```\n<!-- pagebreak -->\n```");
     expect(html).not.toContain("page-break");
   });
+
+  it("renders GitHub task lists as checkboxes", () => {
+    const html = renderMarkdown("- [x] done\n- [ ] todo\n- plain");
+    expect(html).toContain('<li class="task-list-item"><input type="checkbox" checked disabled> done</li>');
+    expect(html).toContain('<li class="task-list-item"><input type="checkbox" disabled> todo</li>');
+    expect(html).toContain("<li>plain</li>");
+    expect(html).toContain('<ul class="contains-task-list">');
+  });
+
+  it("leaves brackets that are not task markers alone", () => {
+    expect(renderMarkdown("- [link](#x) item")).not.toContain("checkbox");
+    expect(renderMarkdown("[ ] not in a list")).not.toContain("checkbox");
+  });
 });

@@ -17,7 +17,7 @@ export function hasMarpFrontMatter(markdown: string): boolean {
   return /^\s*marp\s*:\s*true\s*$/m.test(match[1]);
 }
 
-function buildPresentationHtml(markdown: string, baseDirUrl: string): string {
+export function buildPresentationHtml(markdown: string, baseDirUrl: string): string {
   const marp = new Marp({ html: true });
   const { html, css } = marp.render(markdown);
 
@@ -29,7 +29,9 @@ function buildPresentationHtml(markdown: string, baseDirUrl: string): string {
   <style>
     @page { size: 1280px 720px; margin: 0; }
     body { margin: 0; padding: 0; background: white; }
-    svg[data-marpit-svg] { display: block; break-after: page; }
+    /* Marp's own CSS already starts every slide on a new page (break-before on each section);
+       a break after each slide as well would add a blank page at the end */
+    svg[data-marpit-svg] { display: block; width: 1280px; height: 720px; }
     ${css}
   </style>
 </head>
@@ -37,7 +39,7 @@ function buildPresentationHtml(markdown: string, baseDirUrl: string): string {
 </html>`;
 }
 
-async function generatePresentationPdf(markdown: string, outputPath: string, mdDir: string): Promise<void> {
+export async function generatePresentationPdf(markdown: string, outputPath: string, mdDir: string): Promise<void> {
   const settings = getSettings();
   const executablePath = settings.chromePath || findChrome();
 
@@ -61,6 +63,9 @@ async function generatePresentationPdf(markdown: string, outputPath: string, mdD
     const page = await browser.newPage();
     page.setDefaultTimeout(30_000);
     page.setDefaultNavigationTimeout(30_000);
+    // Slides must render at their real size: in a narrower viewport the slide SVG is scaled
+    // down, Mermaid measures its labels in that scaled space and they come out tiny and clipped
+    await page.setViewport({ width: 1280, height: 720 });
     await page.goto(`file://${tmpFile}`, { waitUntil: "networkidle0" });
 
     const hasMermaid = await page.evaluate(() => document.querySelectorAll("pre.mermaid, code.language-mermaid").length > 0);
@@ -96,6 +101,8 @@ async function generatePresentationPdf(markdown: string, outputPath: string, mdD
           }
         }
       }, { ...getMermaidConfig() }, settings.keepDiagramStyles);
+      // Mermaid appends a tooltip container to <body>; printed after the deck it becomes a blank last page
+      await page.evaluate(() => document.querySelectorAll(".mermaidTooltip").forEach((el) => el.remove()));
     }
 
     if (hasExcalidraw) {

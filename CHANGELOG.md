@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Task lists**: GitHub-style checklists (`- [x] done`, `- [ ] todo`) render as checkboxes in the PDF and the preview
+
+### Fixed
+
+- **Presentation export**: Mermaid labels in slides were tiny and clipped ("Gatew" instead of "Gateway"), because slides were laid out in an 800 px viewport and scaled down while Mermaid measured the text
+- **Presentation export**: a blank page was added after the last slide when the deck had a Mermaid diagram
+- **PDF export**: the same leftover Mermaid element could add a blank page at the end of a document
+
 ## [0.3.1] - 2026-10-30
 
 ### Security
